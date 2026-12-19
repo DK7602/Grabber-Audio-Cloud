@@ -95,7 +95,10 @@ namespace ga
         bool fetchFile (const juce::String& hash, const juce::File& destination);
 
         // ---- running
-        bool syncNow();                                 // send, then fetch; false when off, offline or refused
+        // send, then fetch; false when off, offline or refused. One at a time on this computer: when another copy of
+        // the app (the plug-in in Cubase while the app is open) is syncing this app's copy, it waits for it.
+        bool syncNow();
+        void syncSoon();                                // wakes the background sync (after a save it does by itself)
         void startBackground (int everyMs = 180000);    // syncNow now and then, and soon after a save
         void stopBackground();
         std::function<void()> onChanged;                // something came down or a clash appeared (on the sync thread)
@@ -111,6 +114,7 @@ namespace ga
         juce::String appId;
         juce::StringArray apps;
         mutable juce::CriticalSection lock;
+        juce::CriticalSection syncing;
         juce::String error;
         juce::int64 synced = 0;
         juce::WaitableEvent wake;

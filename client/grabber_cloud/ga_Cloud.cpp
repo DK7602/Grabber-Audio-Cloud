@@ -618,15 +618,21 @@ namespace ga
     {
         const auto settings = loadSettings();
         if (! settings.isOn()) { const juce::ScopedLock sl (lock); error = "off"; return false; }
+        const juce::ScopedLock one (syncing);
+        juce::InterProcessLock between ("GrabberAudioCloudSync-" + appId);
+        if (! between.enter (60000)) { setError ("busy"); return false; }
         const bool ok = push (settings) && pull (settings);
+        between.exit();
         const juce::ScopedLock sl (lock);
         if (ok)
         {
             synced = juce::Time::currentTimeMillis();
-            if (error == "offline" || error == "off" || error == "server-error") error.clear();
+            if (error == "offline" || error == "off" || error == "server-error" || error == "busy") error.clear();
         }
         return ok;
     }
+
+    void Sync::syncSoon()   { wake.signal(); }
 
     void Sync::startBackground (int everyMs)
     {

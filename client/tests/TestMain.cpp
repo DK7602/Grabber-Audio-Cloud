@@ -3,6 +3,7 @@
 // computers syncing through it. Each test works in its own made-up folders: nothing on this computer is touched.
 #include <grabber_cloud/grabber_cloud.h>
 #include <iostream>
+#include <thread>
 
 namespace
 {
@@ -328,6 +329,18 @@ namespace
         check (ggOnLaptop.syncNow(), "Groove Grabber on the laptop");
         check (ggOnLaptop.items ("gg.kit").size() == 1 && ggOnLaptop.items ("ss.song").empty() && ggOnLaptop.items ("device").size() == 1,
                "it has its kits and the computers, not Song Savant's songs");
+
+        // two copies of one app on a computer (the app, and the plug-in in Cubase) syncing at once: sent once, no clash
+        {
+            ga::Sync app ("ss", { "ss" }), plugIn ("ss", { "ss" });
+            app.save ("ss.song", "both-open", "Both Open", "{}");
+            auto t1 = std::thread ([&] { app.syncNow(); });
+            auto t2 = std::thread ([&] { plugIn.syncNow(); });
+            t1.join();
+            t2.join();
+            check (app.waiting() == 0 && app.clashes().empty() && plugIn.clashes().empty(), "two copies syncing at once: no clash");
+            check (app.item ("ss.song", "both-open") && app.item ("ss.song", "both-open")->rev == 1, "and it went up once");
+        }
 
         // offline on the laptop: kept, sent later
         { auto s = ga::loadSettings(); s.serverUrl = "http://127.0.0.1:9"; ga::saveSettings (s); }
