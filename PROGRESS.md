@@ -14,11 +14,11 @@ This was built in Song Savant's `cloud/` folder and moved here, to its own repos
 - [x] 6. ... the sync client: create / join, changes, put with conflicts, blobs, an offline outbox, the device item
 - [x] 7. The client's tests (a console runner against the local server; the drive rule with a pretend E: and D:)
 - [x] 8. GitHub Actions for the new repository: test everything, then deploy (D1 database, R2 bucket, schema)
-- [ ] 9. Setup steps for the owner (the repository, the Cloudflare token and secrets) and the move to the new repository
+- [x] 9. Setup steps for the owner (the repository, the Cloudflare token and secrets) and the move to the new repository
   - [x] 9a. The steps, in plain words: `README.md`
   - [x] 9b. The owner made the repository Grabber-Audio-Cloud; everything moved here, `cloud/` left Song Savant
-  - [ ] 9c. The owner adds the two secrets and runs the workflow; check it went green and the address matches
-        `defaultServerUrl()`
+  - [x] 9c. The owner added the two secrets; the deploy made the database and the file storage and put the cloud up at
+        https://grabber-audio-cloud.dking7602.workers.dev (the address the apps use); the live check passed 27 of 27
 
 ## Notes for whoever carries on
 - Server tests: `cd server && node --no-warnings test/unit.mjs`, then `QUOTA_BYTES=200000 node --no-warnings
@@ -38,3 +38,7 @@ This was built in Song Savant's `cloud/` folder and moved here, to its own repos
   there, its deploy job skips itself with a warning (the run stays green). The second run (9a79e92) was green: 103 of
   103 client checks on Windows, Mac and Linux (the first found a Windows-only compile error in the drive code).
 - Steps 2-6 (each app using the cloud) happen in the apps' own repositories; the module is copied or fetched from here.
+
+## Step 1 is finished
+Next is step 2 of `docs/CLOUD-PLAN.md` (Song Savant using the cloud), done in Song Savant's repository when the owner
+asks for it.
