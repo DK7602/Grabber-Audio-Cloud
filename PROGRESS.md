@@ -35,5 +35,6 @@ This was built in Song Savant's `cloud/` folder and moved here, to its own repos
 - The drive rule's Windows part (`GetVolumeInformationW`) is only built and checked on Windows: item 8's workflow
   builds and runs the client tests on Windows too.
 - The workflow (`.github/workflows/cloud.yml`) tests on every push and deploys from `main`. Until the two secrets are
-  there, its deploy job skips itself with a warning (the run stays green).
+  there, its deploy job skips itself with a warning (the run stays green). The second run (9a79e92) was green: 103 of
+  103 client checks on Windows, Mac and Linux (the first found a Windows-only compile error in the drive code).
 - Steps 2-6 (each app using the cloud) happen in the apps' own repositories; the module is copied or fetched from here.
