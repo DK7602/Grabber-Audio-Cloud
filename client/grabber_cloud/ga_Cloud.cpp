@@ -233,6 +233,19 @@ namespace ga
             return -1;
         }
 
+        // One sync at a time for an app inside this program (two Song Savants in Cubase are one program). A file lock
+        // (InterProcessLock) keeps other programs out, but not another thread of this one. Plain C++ only: nothing
+        // here outlives JUCE badly when a DAW unloads the plug-in.
+        std::mutex& syncMutexFor (const juce::String& appId)
+        {
+            static std::mutex guard;
+            static std::map<std::string, std::unique_ptr<std::mutex>> perApp;
+            const std::lock_guard<std::mutex> g (guard);
+            auto& m = perApp[appId.toStdString()];
+            if (m == nullptr) m = std::make_unique<std::mutex>();
+            return *m;
+        }
+
         // which account the copy belongs to (a short fingerprint of the code: never the code itself)
         juce::String accountOf (const juce::String& code)
         {
@@ -618,7 +631,7 @@ namespace ga
     {
         const auto settings = loadSettings();
         if (! settings.isOn()) { const juce::ScopedLock sl (lock); error = "off"; return false; }
-        const juce::ScopedLock one (syncing);
+        const std::lock_guard<std::mutex> one (syncMutexFor (appId));
         juce::InterProcessLock between ("GrabberAudioCloudSync-" + appId);
         if (! between.enter (60000)) { setError ("busy"); return false; }
         const bool ok = push (settings) && pull (settings);

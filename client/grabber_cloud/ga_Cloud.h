@@ -114,7 +114,6 @@ namespace ga
         juce::String appId;
         juce::StringArray apps;
         mutable juce::CriticalSection lock;
-        juce::CriticalSection syncing;
         juce::String error;
         juce::int64 synced = 0;
         juce::WaitableEvent wake;
