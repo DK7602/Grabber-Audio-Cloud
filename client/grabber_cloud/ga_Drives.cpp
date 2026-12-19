@@ -55,7 +55,7 @@ namespace ga
            #if JUCE_WINDOWS
             wchar_t windowsDir[MAX_PATH] = {};
             GetWindowsDirectoryW (windowsDir, MAX_PATH);
-            const juce::File windows (juce::String (windowsDir));
+            const juce::File windows { juce::String (windowsDir) };
             juce::Array<juce::File> roots;
             juce::File::findFileSystemRoots (roots);
             for (auto& root : roots)
