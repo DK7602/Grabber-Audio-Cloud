@@ -28,6 +28,7 @@ namespace ga
     // <app data>/Grabber Audio: the folder the apps share (settings, the installed list, each app's sync copy)
     juce::File sharedFolder();
     void setSharedFolderForTests (const juce::File&);  // (an empty file: the real one again)
+    // (or the environment variable GRABBER_AUDIO_TEST_FOLDER, which programs a test runner starts inherit)
 
     // Always has a deviceId (made and saved the first time) and a name
     CloudSettings loadSettings();

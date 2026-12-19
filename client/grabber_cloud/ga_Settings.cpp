@@ -31,6 +31,9 @@ namespace ga
     juce::File sharedFolder()
     {
         if (testFolder() != juce::File()) return testFolder();
+        // an app's test runner sets this for the programs it starts too (a plug-in it loads in another process)
+        if (const auto env = juce::SystemStats::getEnvironmentVariable ("GRABBER_AUDIO_TEST_FOLDER", {}); env.isNotEmpty())
+            return juce::File (env);
        #if JUCE_MAC
         return juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
                    .getChildFile ("Application Support").getChildFile ("Grabber Audio");
