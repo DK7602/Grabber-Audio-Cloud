@@ -26,6 +26,8 @@ namespace ga
     void setHomeForTests (const juce::File&);                          // (empty: the real home folder again)
 
     juce::String toPortable (const juce::File&);
+    // the same, with the drives read once (volumes()) for a whole list: a library of thousands of sounds
+    juce::String toPortable (const juce::File&, const std::vector<Volume>&);
     bool isPortable (const juce::String& stored);
 
     struct Found
@@ -35,6 +37,7 @@ namespace ga
         juce::String volumeLabel;           // the drive's name, to say "plug in SanDisk Extreme"
     };
     Found fromPortable (const juce::String& stored);
+    Found fromPortable (const juce::String& stored, const std::vector<Volume>&);   // (the drives read once)
 
     // An old full path (from before the drive rule) in the portable form, when its drive is known; otherwise as it is.
     // Apps run their saved paths through this once (an old library cache moves over without a rescan).

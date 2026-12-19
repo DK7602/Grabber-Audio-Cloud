@@ -151,6 +151,25 @@ namespace
         check (copy.connected && copy.file.existsAsFile(), "a drive with the same name that has the file is used");
         check (! ga::fromPortable ("vol|1A2B-3C4D|SanDisk Extreme|Samples/Nope.wav").connected, "but not for a file it doesn't have");
 
+        // a whole list with the drives read once gives the same answers
+        {
+            int reads = 0;
+            const std::vector<ga::Volume> laptop { { "7777-0002", "Windows", cDrive, true, false }, { sandiskId, "SanDisk Extreme", dDrive, false, true } };
+            ga::setVolumesForTests ([&] { ++reads; return laptop; });
+            const auto drives = ga::volumes();
+            const auto kickNow = dDrive.getChildFile ("Samples/Drums/Kick 01.wav");
+            bool same = true;
+            for (int i = 0; i < 100; ++i)
+            {
+                same = same && ga::toPortable (kickNow, drives) == stored && ga::fromPortable (stored, drives).file == kickNow;
+                same = same && ga::toPortable (doc, drives) == ga::toPortable (doc) && ga::toPortable (onC, drives) == onC.getFullPathName();
+            }
+            check (same && ga::fromPortable (stored, {}).connected == false, "the drives read once: the same answers for a whole list");
+            reads = 0;
+            for (int i = 0; i < 100; ++i) { ga::toPortable (doc); ga::fromPortable ("home|Documents/x.wav"); ga::fromPortable (onC.getFullPathName()); }
+            check (reads == 0, "your own folders and plain paths don't read the drives at all");
+        }
+
         ga::setVolumesForTests (nullptr);
         ga::setHomeForTests ({});
     }

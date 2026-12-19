@@ -42,3 +42,8 @@ This was built in Song Savant's `cloud/` folder and moved here, to its own repos
 ## Step 1 is finished
 Next is step 2 of `docs/CLOUD-PLAN.md` (Song Savant using the cloud), done in Song Savant's repository when the owner
 asks for it.
+
+## Module changes since
+- 1.1.0 (for Groove Grabber, step 3): `toPortable (file, drives)` and `fromPortable (stored, drives)` take the drives
+  read once (`volumes()`), for a whole library of sounds; the one-file forms read the drives only for a `vol|` path or a
+  file outside the home folder. 107 of 107 client checks with a local server.

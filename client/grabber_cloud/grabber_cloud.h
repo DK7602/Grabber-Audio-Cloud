@@ -5,7 +5,7 @@
 
    ID:                 grabber_cloud
    vendor:             Grabber Audio
-   version:            1.0.0
+   version:            1.1.0
    name:               Grabber Audio Cloud
    description:        The piece every Grabber Audio app uses to work away from home: the cloud settings shared by
                        the apps on a computer, which apps are installed, sounds found by their drive (not its letter),

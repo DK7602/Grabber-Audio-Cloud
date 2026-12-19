@@ -156,16 +156,28 @@ namespace ga
     juce::String toPortable (const juce::File& f)
     {
         if (f == juce::File()) return {};
+        if (inside (f, homeFolder())) return toPortable (f, {});      // (no need to read the drives)
+        return toPortable (f, volumes());
+    }
+
+    juce::String toPortable (const juce::File& f, const std::vector<Volume>& all)
+    {
+        if (f == juce::File()) return {};
         // your own folders first (Documents, the app data...): the same place on every computer
         if (inside (f, homeFolder()))
             return "home|" + relativeOf (f, homeFolder());
-        const auto all = volumes();
         if (const auto* v = volumeOf (f, all); v != nullptr && ! v->system && v->id.isNotEmpty())
             return "vol|" + v->id + "|" + v->label.removeCharacters ("|") + "|" + relativeOf (f, v->root);
         return f.getFullPathName();
     }
 
     Found fromPortable (const juce::String& stored)
+    {
+        if (! stored.startsWith ("vol|")) return fromPortable (stored, {});   // (no need to read the drives)
+        return fromPortable (stored, volumes());
+    }
+
+    Found fromPortable (const juce::String& stored, const std::vector<Volume>& all)
     {
         Found out;
         const auto p = parse (stored);
@@ -180,7 +192,6 @@ namespace ga
             return out;
         }
         out.volumeLabel = p.label;
-        const auto all = volumes();
         for (auto& v : all)
             if (v.id == p.id)
             {
